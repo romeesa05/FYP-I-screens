@@ -252,8 +252,8 @@ export const RECOMMENDATIONS = [
     sources: ['S17'], ref: 'FIGO System 1: normal duration is up to 8 days' },
 ];
 
-/* SRS BR-02: Low below 30%, Moderate 30–69%, High 70% and above */
-export const RISK_BANDS = { moderate: 30, high: 70 };
+/* SRS BR-02 (final, Dec 2026): Low below 30%, Moderate 30–59%, High 60% and above */
+export const RISK_BANDS = { moderate: 30, high: 60 };
 
 export function riskBand(score) {
   if (score >= RISK_BANDS.high) return 'High';

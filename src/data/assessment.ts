@@ -273,7 +273,7 @@ export function predictRisk(answers: Answers): RiskResult {
 
   const raw = BASE_RISK + contributions.reduce((sum, c) => sum + c.value, 0);
   const score = Math.round(Math.min(0.97, Math.max(0.03, raw)) * 100);
-  const band = score >= 70 ? 'Higher risk' : score >= 30 ? 'Moderate risk' : 'Lower risk'; // SRS BR-02
+  const band = score >= 60 ? 'Higher risk' : score >= 30 ? 'Moderate risk' : 'Lower risk'; // SRS BR-02 (final, Dec 2026)
 
   const input: ModelInput = {};
   contributions.forEach((c) => {
