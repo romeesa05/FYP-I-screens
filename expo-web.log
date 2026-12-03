@@ -1,0 +1,175 @@
+npm notice run pcos-mobile@1.0.0 npx
+npm notice run expo start --web --port 8082
+Starting project at C:\Users\DELL\OneDrive\Desktop\FYP-I-screens
+Using src/app as the root directory for Expo Router.
+React Compiler enabled
+Starting Metro Bundler
+
+Error while reading cache, falling back to a full crawl:
+ Error: Unable to deserialize cloned data.
+    at deserialize (node:v8:469:14)
+    at DiskCacheManager.read (C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\@expo\metro-file-map\build\cache\DiskCacheManager.js:95:42)
+    at async FileMap.read (C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\@expo\metro-file-map\build\index.js:447:20)
+    at async C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\@expo\metro-file-map\build\index.js:330:35
+    at async DependencyGraph.ready (C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\metro\src\node-haste\DependencyGraph.js:95:5)
+    at async Bundler.ready (C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\metro\src\Bundler.js:62:5)
+    at async IncrementalBundler.ready (C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\metro\src\IncrementalBundler.js:310:5)
+    at async Server.ready (C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\metro\src\Server.js:1465:5)
+    at async runMetro (C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\metro\src\index.flow.js:150:5)
+    at async createConnectMiddleware (C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\metro\src\index.flow.js:155:23)
+Waiting on http://localhost:8082
+
+An update for expo is available: 58.0.23 → ~58.1.1
+12 other packages may need updating. Run npx expo install --check for details.
+Logs for your project will appear below.
+| (node:19312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:19312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:19312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+λ Bundled 11339ms node_modules\expo\node_modules\@expo\cli\node_modules\@expo\router-server\node\render.js (563 modules)
+λ Bundled 12970ms node_modules\expo\node_modules\@expo\cli\node_modules\@expo\router-server\node\render.js (1 module)
+λ Bundled 7941ms node_modules\expo\node_modules\@expo\cli\node_modules\@expo\router-server\node\render.js (1 module)
+λ Bundled 275ms node_modules\expo\node_modules\@expo\cli\node_modules\@expo\router-server\node\render.js (1 module)
+λ Bundled 13216ms node_modules\expo\node_modules\@expo\cli\node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 10092ms node_modules\expo-router\entry.js (18 modules)
+Web Bundled 5154ms node_modules\expo-router\entry.js (1 module)
+Web Bundled 5262ms node_modules\expo-router\entry.js (1 module)
+Web Bundled 4402ms node_modules\expo-router\entry.js (1 module)
+Web Bundled 5517ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 820ms src\app\index.tsx (62 modules)
+λ Bundled 724ms src\app\index.tsx (1 module)
+λ Bundled 634ms src\app\index.tsx (1 module)
+λ Bundled 505ms src\app\index.tsx (1 module)
+λ Bundled 309ms src\app\index.tsx (1 module)
+
+Metro error: This operation was aborted
+
+Code: http.js
+[0m [90m 103 |[39m         [36mif[39m ([33m![39mres[33m.[39mwritableEnded) {
+ [90m 104 |[39m             [36mif[39m ([33m![39mcontroller[33m.[39msignal[33m.[39maborted) {
+[31m[1m>[22m[39m[90m 105 |[39m                 controller[33m.[39mabort()[33m;[39m
+ [90m     |[39m                            [31m[1m^[22m[39m
+ [90m 106 |[39m             }
+ [90m 107 |[39m             [36mif[39m ([33m![39mreq[33m.[39mdestroyed) {
+ [90m 108 |[39m                 req[33m.[39mdestroy()[33m;[39m[0m
+Call Stack
+  new DOMException (node:internal\per_context\domexception)
+  AbortController.abort (node:internal\abort_controller)
+  ServerResponse.<anonymous> (node_modules\expo-server\build\cjs\vendor\http.js:105:28)
+  ServerResponse.wrapper (node:events)
+  ServerResponse.emit (node:events)
+  emitCloseNT (node:_http_server)
+  Socket.onServerResponseClose (node:_http_server)
+  Socket.emit (node:events)
+  TCP.<anonymous> (node:net)
+
+Metro error: This operation was aborted
+
+Code: http.js
+[0m [90m 103 |[39m         [36mif[39m ([33m![39mres[33m.[39mwritableEnded) {
+ [90m 104 |[39m             [36mif[39m ([33m![39mcontroller[33m.[39msignal[33m.[39maborted) {
+[31m[1m>[22m[39m[90m 105 |[39m                 controller[33m.[39mabort()[33m;[39m
+ [90m     |[39m                            [31m[1m^[22m[39m
+ [90m 106 |[39m             }
+ [90m 107 |[39m             [36mif[39m ([33m![39mreq[33m.[39mdestroyed) {
+ [90m 108 |[39m                 req[33m.[39mdestroy()[33m;[39m[0m
+Call Stack
+  new DOMException (node:internal\per_context\domexception)
+  AbortController.abort (node:internal\abort_controller)
+  ServerResponse.<anonymous> (node_modules\expo-server\build\cjs\vendor\http.js:105:28)
+  ServerResponse.wrapper (node:events)
+  ServerResponse.emit (node:events)
+  emitCloseNT (node:_http_server)
+  Socket.onServerResponseClose (node:_http_server)
+  Socket.emit (node:events)
+  TCP.<anonymous> (node:net)
+
+Metro error: This operation was aborted
+
+Code: http.js
+[0m [90m 103 |[39m         [36mif[39m ([33m![39mres[33m.[39mwritableEnded) {
+ [90m 104 |[39m             [36mif[39m ([33m![39mcontroller[33m.[39msignal[33m.[39maborted) {
+[31m[1m>[22m[39m[90m 105 |[39m                 controller[33m.[39mabort()[33m;[39m
+ [90m     |[39m                            [31m[1m^[22m[39m
+ [90m 106 |[39m             }
+ [90m 107 |[39m             [36mif[39m ([33m![39mreq[33m.[39mdestroyed) {
+ [90m 108 |[39m                 req[33m.[39mdestroy()[33m;[39m[0m
+Call Stack
+  new DOMException (node:internal\per_context\domexception)
+  AbortController.abort (node:internal\abort_controller)
+  ServerResponse.<anonymous> (node_modules\expo-server\build\cjs\vendor\http.js:105:28)
+  ServerResponse.wrapper (node:events)
+  ServerResponse.emit (node:events)
+  emitCloseNT (node:_http_server)
+  Socket.onServerResponseClose (node:_http_server)
+  Socket.emit (node:events)
+  TCP.<anonymous> (node:net)
+
+Metro error: This operation was aborted
+
+Code: http.js
+[0m [90m 103 |[39m         [36mif[39m ([33m![39mres[33m.[39mwritableEnded) {
+ [90m 104 |[39m             [36mif[39m ([33m![39mcontroller[33m.[39msignal[33m.[39maborted) {
+[31m[1m>[22m[39m[90m 105 |[39m                 controller[33m.[39mabort()[33m;[39m
+ [90m     |[39m                            [31m[1m^[22m[39m
+ [90m 106 |[39m             }
+ [90m 107 |[39m             [36mif[39m ([33m![39mreq[33m.[39mdestroyed) {
+ [90m 108 |[39m                 req[33m.[39mdestroy()[33m;[39m[0m
+Call Stack
+  new DOMException (node:internal\per_context\domexception)
+  AbortController.abort (node:internal\abort_controller)
+  ServerResponse.<anonymous> (node_modules\expo-server\build\cjs\vendor\http.js:105:28)
+  ServerResponse.wrapper (node:events)
+  ServerResponse.emit (node:events)
+  emitCloseNT (node:_http_server)
+  Socket.onServerResponseClose (node:_http_server)
+  Socket.emit (node:events)
+  TCP.<anonymous> (node:net)
+No apps connected. Sending "sendDevCommand" to all React Native apps failed. Make sure your app is running in the simulator or on a phone connected via USB.
+Web Bundled 1666ms node_modules\expo-router\entry.js (814 modules)
+Web  INFO  %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+Web  LOG  Running application "main" with appParams: {"hydrate": true, "rootTag": "#root"}
+Web Bundled 3696ms src\app\_layout.tsx (863 modules)
+Web Bundled 5113ms src\app\index.tsx (835 modules)
+Web  WARN  Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle exec pod install` first. Read more about autolinking: https://github.com/react-native-community/cli/blob/master/docs/autolinking.md
+Web Bundled 3004ms src\app\signup.tsx (835 modules)
+λ Bundled 2113ms node_modules\expo\node_modules\@expo\cli\node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 793ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 9691ms src\app\(tabs)\home.tsx (286 modules)
+Web Bundled 143ms node_modules\expo-router\entry.js (1 module)
+Web  INFO  %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+Web  LOG  Running application "main" with appParams: {"hydrate": true, "rootTag": "#root"}
+Web Bundled 70ms src\app\_layout.tsx (1 module)
+Web Bundled 1635ms src\app\(tabs)\_layout.tsx (832 modules)
+Web Bundled 2133ms src\app\(tabs)\home.tsx (803 modules)
+Web Bundled 1641ms src\app\assessment.tsx (817 modules)
+Web Bundled 1460ms src\app\results.tsx (779 modules)
+Web Bundled 1402ms src\app\plan.tsx (843 modules)
+Web Bundled 7920ms src\app\(tabs)\exercise.tsx (848 modules)
+Web Bundled 5962ms src\app\(tabs)\nutrition.tsx (841 modules)
+Web Bundled 1667ms src\app\(tabs)\track.tsx (810 modules)
+Web Bundled 2140ms src\app\(tabs)\profile.tsx (829 modules)
+C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\expo\node_modules\@expo\cli\build\src\utils\errors.js:154
+    throw error;
+    ^
+
+Error: EMFILE: too many open files, open 'C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\@expo\metro\metro\lib\formatBundlingError.js'
+    at Object.readFileSync (node:fs:484:20)
+    at defaultLoadImpl (node:internal/modules/cjs/loader:1243:17)
+    at loadSource (node:internal/modules/cjs/loader:1955:20)
+    at Object..js (node:internal/modules/cjs/loader:2053:44)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at _formatBundlingError (C:\Users\DELL\OneDrive\Desktop\FYP-I-screens\node_modules\expo\node_modules\@expo\cli\build\src\start\server\metro\instantiateMetro.js:85:57) {
+  errno: -4066,
+  code: 'EMFILE',
+  syscall: 'open',
+  path: 'C:\\Users\\DELL\\OneDrive\\Desktop\\FYP-I-screens\\node_modules\\@expo\\metro\\metro\\lib\\formatBundlingError.js'
+}
+
+Node.js v24.20.0

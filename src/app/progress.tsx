@@ -23,12 +23,13 @@ const DAY = 86400000;
 
 /* Sample history shown until the user saves their own results (Results → Save Result). */
 function sampleHistory(now: number): RiskResult[] {
+  const common = { period_days: 'typical', pregnant: 'no', age_yrs: '20s', marriage_years: 'none' } as const;
   const sets: [number, Answers][] = [
-    [150, { bmi: 'over', androgen: 'none', cycle: 'somewhat', activity: 'some', sleep: 'fair' }],
-    [118, { bmi: 'over', androgen: 'mild', cycle: 'somewhat', activity: 'low', sleep: 'good' }],
-    [84, { bmi: 'obese', androgen: 'none', cycle: 'highly', activity: 'some', sleep: 'fair' }],
-    [47, { bmi: 'over', androgen: 'mild', cycle: 'somewhat', activity: 'some', sleep: 'fair' }],
-    [12, { bmi: 'over', androgen: 'mild', cycle: 'somewhat', activity: 'some', sleep: 'poor' }],
+    [150, { ...common, bmi: 'over', weight_gain: 'yes', hair_growth: 'no', pimples: 'no', hair_loss: 'no', skin_darkening: 'no', cycle_irregular: 'somewhat', fast_food: 'often', regular_exercise: 'some', sleep_quality: 'fair' }],
+    [118, { ...common, bmi: 'over', weight_gain: 'yes', hair_growth: 'yes', pimples: 'yes', hair_loss: 'no', skin_darkening: 'no', cycle_irregular: 'somewhat', fast_food: 'often', regular_exercise: 'low', sleep_quality: 'good' }],
+    [84, { ...common, period_days: 'long', bmi: 'obese', weight_gain: 'yes', hair_growth: 'no', pimples: 'no', hair_loss: 'no', skin_darkening: 'no', cycle_irregular: 'highly', fast_food: 'often', regular_exercise: 'some', sleep_quality: 'fair' }],
+    [47, { ...common, bmi: 'over', weight_gain: 'no', hair_growth: 'yes', pimples: 'yes', hair_loss: 'no', skin_darkening: 'no', cycle_irregular: 'somewhat', fast_food: 'rarely', regular_exercise: 'some', sleep_quality: 'fair' }],
+    [12, { ...common, bmi: 'over', weight_gain: 'no', hair_growth: 'yes', pimples: 'yes', hair_loss: 'no', skin_darkening: 'no', cycle_irregular: 'somewhat', fast_food: 'rarely', regular_exercise: 'some', sleep_quality: 'poor' }],
   ];
   return sets.map(([daysAgo, answers]) => ({
     ...predictRisk(answers),

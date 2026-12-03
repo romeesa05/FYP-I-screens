@@ -237,7 +237,7 @@ export default function NutritionScreen() {
           })}
         </View>
 
-        <Text style={[styles.footnote, { color: c.muted }]}>Values, GI and GL are approximate per serving. For a personal plan, talk to a dietitian.</Text>
+        <Text style={[styles.footnote, { color: c.muted }]}>Values, GI and GL are approximate per serving.</Text>
       </ScrollView>
     </View>
   );

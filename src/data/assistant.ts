@@ -42,11 +42,11 @@ function explainAssessment(r: RiskResult | null): Reply {
 function lifestyle(r: RiskResult | null): Reply {
   const raised = new Set((r?.contributions ?? []).filter((c) => c.value > 0).map((c) => c.feature));
   const tips: string[] = [];
-  if (!r || raised.has('activity')) tips.push('Move more: build up to 150 minutes of moderate activity a week, plus strength work on 2 days.');
+  if (!r || raised.has('regular_exercise')) tips.push('Move more: build up to 150 minutes of moderate activity a week, plus strength work on 2 days.');
   if (!r || raised.has('bmi')) tips.push('Choose low-GI carbs (oats, lentils, whole grains) and pair them with protein and fibre.');
-  if (raised.has('sleep')) tips.push('Aim for 7–9 hours of sleep with a regular bedtime; poor sleep affects hormones and blood sugar.');
-  if (raised.has('cycle')) tips.push('Log your periods so you can spot patterns and share them with your doctor.');
-  if (raised.has('androgen')) tips.push('Persistent acne or extra hair growth is worth raising with a doctor; treatments can help.');
+  if (raised.has('sleep_quality')) tips.push('Aim for 7–9 hours of sleep with a regular bedtime; poor sleep affects hormones and blood sugar.');
+  if (raised.has('cycle_irregular') || raised.has('period_days')) tips.push('Log your periods so you can spot patterns and share them with your doctor.');
+  if (raised.has('hair_growth') || raised.has('pimples') || raised.has('hair_loss')) tips.push('Persistent acne or extra hair growth is worth raising with a doctor; treatments can help.');
   if (tips.length < 2) tips.push('Limit sugary drinks and refined snacks, which spike blood sugar.');
   return {
     text: `${r ? 'Based on your latest assessment, here’s where to focus:' : 'Here are the first-line lifestyle steps for PCOS:'}\n\n• ${tips.join('\n• ')}\n\nSmall, steady changes work better than big ones.`,

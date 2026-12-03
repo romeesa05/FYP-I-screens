@@ -30,7 +30,7 @@ type SliderDef = {
 
 const SLIDERS: SliderDef[] = [
   {
-    key: 'activity',
+    key: 'regular_exercise',
     label: 'Physical Activity',
     min: 0,
     max: 7,
@@ -40,7 +40,7 @@ const SLIDERS: SliderDef[] = [
     toAnswer: (v) => (v <= 1 ? 'low' : v <= 3 ? 'some' : 'high'),
   },
   {
-    key: 'sleep',
+    key: 'sleep_quality',
     label: 'Sleep',
     min: 4,
     max: 10,
@@ -56,8 +56,8 @@ const SLIDERS: SliderDef[] = [
     max: 40,
     step: 0.5,
     format: (v) => v.toFixed(1),
-    fromAnswer: { under: 17.5, healthy: 22, over: 27, obese: 32, unsure: 25 },
-    toAnswer: (v) => (v < 18.5 ? 'under' : v < 25 ? 'healthy' : v < 30 ? 'over' : 'obese'),
+    fromAnswer: { under: 17, healthy: 21, over: 24, obese: 30, unsure: 24 },
+    toAnswer: (v) => (v < 18.5 ? 'under' : v < 23 ? 'healthy' : v < 27.5 ? 'over' : 'obese'),
   },
 ];
 
@@ -157,7 +157,7 @@ export default function SimulatorScreen() {
                 maximumValue={def.max}
                 step={def.step}
                 onValueChange={(v) => change(def.key, v)}
-                minimumTrackTintColor={def.key === 'activity' ? c.flMaroon : c.tlPlum}
+                minimumTrackTintColor={def.key === 'regular_exercise' ? c.flMaroon : c.tlPlum}
                 maximumTrackTintColor={c.track}
                 thumbTintColor={c.periwinkle}
                 accessibilityLabel={def.label}

@@ -15,11 +15,20 @@ import { Font } from '@/theme/tokens';
 /** 5. Risk prediction results — matches screen 5 of the reference. */
 
 const EXPLAIN: Record<FeatureKey, string> = {
-  cycle: 'Your answer about cycle regularity',
   bmi: 'Your BMI range',
-  androgen: 'Signs of higher androgen levels (hair growth or acne)',
-  activity: 'How active you are during the week',
-  sleep: 'Your usual sleep quality',
+  weight_gain: 'Recent unexplained weight gain',
+  hair_growth: 'Extra hair growth on your face or body',
+  pimples: 'Ongoing acne or pimples',
+  hair_loss: 'Hair thinning or hair loss',
+  skin_darkening: 'Darker patches of skin',
+  cycle_irregular: 'Your answer about cycle regularity',
+  period_days: 'How long your period usually lasts',
+  fast_food: 'How often you eat fried or fast food',
+  regular_exercise: 'How active you are during the week',
+  sleep_quality: 'Your usual sleep quality',
+  pregnant: 'Whether you are currently pregnant',
+  age_yrs: 'Your age group',
+  marriage_years: 'Years of marriage',
 };
 
 function ScoreRing({ score }: { score: number }) {
@@ -122,6 +131,16 @@ export default function ResultsScreen() {
           style={({ pressed }) => [styles.primary, { backgroundColor: c.periwinkle }, pressed && styles.pressed]}>
           <Text style={styles.primaryText}>View SHAP insights</Text>
           <Icon size={18} color="#FFFFFF" strokeWidth={2}>
+            <Path d="m9 6 6 6-6 6" />
+          </Icon>
+        </Pressable>
+
+        <Pressable
+          onPress={() => router.push('/plan')}
+          accessibilityRole="button"
+          style={[styles.outline, { backgroundColor: c.card, borderColor: c.optionBorder }]}>
+          <Text style={[styles.outlineText, { color: c.text }]}>See your plan</Text>
+          <Icon size={18} color={c.text} strokeWidth={2}>
             <Path d="m9 6 6 6-6 6" />
           </Icon>
         </Pressable>

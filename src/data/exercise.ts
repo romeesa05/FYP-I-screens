@@ -99,16 +99,16 @@ export function recommendExercise(answers?: Answers): Plan[] {
   const add = (p: Plan, reason?: string) => out.push({ ...p, reason });
 
   const heavier = answers.bmi === 'over' || answers.bmi === 'obese';
-  if (answers.activity === 'low') {
+  if (answers.regular_exercise === 'low') {
     add(PLANS.mealWalk, 'You’re active 0–1 days a week, so start small and build the habit.');
     add(PLANS.walk, 'Build up to this once short walks feel easy.');
   } else {
     add(PLANS.walk);
   }
   add(PLANS.strength, heavier ? 'Strength work supports healthy weight management.' : undefined);
-  if (answers.sleep === 'poor' || answers.sleep === 'fair') add(PLANS.yoga, 'Your sleep answer suggests rest could improve.');
+  if (answers.sleep_quality === 'poor' || answers.sleep_quality === 'fair') add(PLANS.yoga, 'Your sleep answer suggests rest could improve.');
   if (heavier) add(PLANS.lowImpact, 'Easier on the joints while you build fitness.');
-  else if (answers.activity !== 'low') add(PLANS.intervals, 'You’re already active, so you can add some harder sessions.');
+  else if (answers.regular_exercise !== 'low') add(PLANS.intervals, 'You’re already active, so you can add some harder sessions.');
   if (!out.some((p) => p.id === 'yoga')) add(PLANS.yoga);
   return out;
 }

@@ -49,13 +49,11 @@ const QUICK_ACTIONS: { key: string; label: string; to?: Href; icon: ReactNode }[
     icon: <Path d="M5 19V11M10 19V6M15 19v-5M20 19V9M3.5 19h17" />,
   },
   {
-    key: 'assistant',
-    label: 'AI Assistant',
-    to: '/assistant',
+    key: 'recommendations',
+    label: 'View Recommendations',
     icon: (
       <>
-        <Path d="M5 17.5V7a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 19 7v6.5a2.5 2.5 0 0 1-2.5 2.5H9l-4 3.5Z" />
-        <Path d="M9 9.5h6M9 12.5h3.5" />
+        <Path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z" />
       </>
     ),
   },
@@ -154,7 +152,10 @@ export default function HomeScreen() {
             {QUICK_ACTIONS.map((a) => (
               <Pressable
                 key={a.key}
-                onPress={a.to ? () => router.navigate(a.to as Href) : undefined}
+                onPress={() => {
+                  if (a.key === 'recommendations') router.navigate((last ? '/plan' : '/assessment') as Href);
+                  else if (a.to) router.navigate(a.to);
+                }}
                 accessibilityRole="button"
                 accessibilityLabel={a.label}
                 style={({ pressed }) => [
