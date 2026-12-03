@@ -56,7 +56,7 @@ export const STEPS: Step[] = [
     section: 'Body & Weight',
     intro: 'A quick check on your current body measurements.',
     question: 'Which range does your BMI fall into?',
-    why: 'Weight can affect insulin and hormone levels, which are linked to PCOS. (model feature)',
+    why: 'Weight can affect insulin and hormone levels, which are linked to PCOS.',
     options: [
       { id: 'under', label: 'Below 18.5', detail: 'Underweight', weight: 0.02, value: 17 },
       { id: 'healthy', label: '18.5 – 22.9', detail: 'Healthy range', weight: -0.06, value: 21 },
@@ -71,7 +71,7 @@ export const STEPS: Step[] = [
     section: 'Body & Weight',
     intro: 'Changes in weight without a clear reason are worth noting.',
     question: 'In the last few months, have you gained weight without changing your diet?',
-    why: 'Unexplained weight gain is a common early sign linked to PCOS. (model feature)',
+    why: 'Unexplained weight gain is a common early sign linked to PCOS.',
     options: [
       { id: 'no', label: 'No', weight: -0.02, value: 0 },
       { id: 'yes', label: 'Yes', weight: 0.1, value: 1 },
@@ -83,7 +83,7 @@ export const STEPS: Step[] = [
     section: 'Skin & Hair',
     intro: 'Some changes can point to higher androgen levels.',
     question: 'Do you notice more hair growth on your face or body than before?',
-    why: 'Higher androgen (male hormone) levels often show up as extra hair growth. (model feature)',
+    why: 'Higher androgen (male hormone) levels often show up as extra hair growth.',
     options: [
       { id: 'no', label: 'No', weight: -0.03, value: 0 },
       { id: 'yes', label: 'Yes', weight: 0.12, value: 1 },
@@ -95,7 +95,7 @@ export const STEPS: Step[] = [
     section: 'Skin & Hair',
     intro: 'Skin changes can also reflect hormone levels.',
     question: 'Do you have ongoing acne or pimples, especially along the jawline?',
-    why: 'Persistent acne is a common androgen-related sign in PCOS. (model feature)',
+    why: 'Persistent acne is a common androgen-related sign in PCOS.',
     options: [
       { id: 'no', label: 'No', weight: -0.02, value: 0 },
       { id: 'yes', label: 'Yes', weight: 0.08, value: 1 },
@@ -107,7 +107,7 @@ export const STEPS: Step[] = [
     section: 'Skin & Hair',
     intro: 'Hair thinning from the scalp is another sign we track.',
     question: 'Have you noticed more hair thinning or hair loss from your scalp?',
-    why: 'Scalp hair thinning can also be an androgen-related sign in PCOS. (model feature)',
+    why: 'Scalp hair thinning can also be an androgen-related sign in PCOS.',
     options: [
       { id: 'no', label: 'No', weight: -0.02, value: 0 },
       { id: 'yes', label: 'Yes', weight: 0.07, value: 1 },
@@ -119,7 +119,7 @@ export const STEPS: Step[] = [
     section: 'Skin & Hair',
     intro: 'Patches of darker skin can be a useful signal too.',
     question: 'Have you noticed darker, velvety patches of skin, like on the neck or underarms?',
-    why: 'This can be a sign of insulin resistance, which is common in PCOS. (model feature)',
+    why: 'This can be a sign of insulin resistance, which is common in PCOS.',
     options: [
       { id: 'no', label: 'No', weight: -0.02, value: 0 },
       { id: 'yes', label: 'Yes', weight: 0.1, value: 1 },
@@ -131,7 +131,7 @@ export const STEPS: Step[] = [
     section: 'Menstrual History',
     intro: 'Tell us about your cycle patterns.',
     question: 'How regular are your cycles?',
-    why: 'Cycle irregularity is one of the strongest early signs used in PCOS risk prediction. (model feature)',
+    why: 'Cycle irregularity is one of the strongest early signs used in PCOS risk prediction.',
     options: [
       { id: 'regular', label: 'Very regular', detail: 'Every 21–35 days', weight: -0.08, value: 0 },
       { id: 'somewhat', label: 'Somewhat irregular', detail: 'Varies by more than 7 days', weight: 0.14, value: 1 },
@@ -144,7 +144,7 @@ export const STEPS: Step[] = [
     section: 'Menstrual History',
     intro: 'How long your period usually lasts.',
     question: 'How many days does your period usually last?',
-    why: 'Periods lasting longer than usual are worth a doctor’s check. (model feature)',
+    why: 'Periods lasting longer than usual are worth a doctor’s check.',
     options: [
       { id: 'short', label: '2 – 4 days', weight: -0.02, value: 3 },
       { id: 'typical', label: '5 – 7 days', weight: 0, value: 6 },
@@ -158,7 +158,7 @@ export const STEPS: Step[] = [
     section: 'Lifestyle',
     intro: 'What you eat day to day matters.',
     question: 'How often do you eat fried or fast food?',
-    why: 'Frequent fried or fast food is linked to insulin resistance in PCOS. (model feature)',
+    why: 'Frequent fried or fast food is linked to insulin resistance in PCOS.',
     options: [
       { id: 'rarely', label: 'Rarely or never', weight: -0.03, value: 0 },
       { id: 'often', label: 'A few times a week or more', weight: 0.08, value: 1 },
