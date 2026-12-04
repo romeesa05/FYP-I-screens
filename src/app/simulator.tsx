@@ -8,7 +8,7 @@ import { Circle, Path } from 'react-native-svg';
 
 import { FlowHeader, cardShadow, useAppColors } from '@/components/pcos/AppParts';
 import Icon from '@/components/pcos/Icon';
-import { type Answers, type FeatureKey, type RiskResult, loadLatestResult, predictRisk, readSavedResults } from '@/data/assessment';
+import { type Answers, type FeatureKey, type RiskResult, bmiFromAnswer, loadLatestResult, predictRisk, readSavedResults } from '@/data/assessment';
 import { useAppTheme } from '@/theme/theme-context';
 import { Font } from '@/theme/tokens';
 
@@ -24,7 +24,7 @@ type SliderDef = {
   max: number;
   step: number;
   format: (v: number) => string;
-  fromAnswer: Record<string, number>;
+  parse: (raw: string | undefined) => number;
   toAnswer: (v: number) => string;
 };
 
@@ -36,7 +36,7 @@ const SLIDERS: SliderDef[] = [
     max: 7,
     step: 1,
     format: (v) => `${v} day${v === 1 ? '' : 's'}/week`,
-    fromAnswer: { low: 1, some: 3, high: 5 },
+    parse: (raw) => ({ low: 1, some: 3, high: 5 }[raw ?? ''] ?? 1),
     toAnswer: (v) => (v <= 1 ? 'low' : v <= 3 ? 'some' : 'high'),
   },
   {
@@ -46,7 +46,7 @@ const SLIDERS: SliderDef[] = [
     max: 10,
     step: 0.5,
     format: (v) => `${v} hrs/night`,
-    fromAnswer: { poor: 5, fair: 6.5, good: 8 },
+    parse: (raw) => ({ poor: 5, fair: 6.5, good: 8 }[raw ?? ''] ?? 6.5),
     toAnswer: (v) => (v < 6 ? 'poor' : v < 7 ? 'fair' : 'good'),
   },
   {
@@ -56,13 +56,13 @@ const SLIDERS: SliderDef[] = [
     max: 40,
     step: 0.5,
     format: (v) => v.toFixed(1),
-    fromAnswer: { under: 17, healthy: 21, over: 24, obese: 30, unsure: 24 },
-    toAnswer: (v) => (v < 18.5 ? 'under' : v < 23 ? 'healthy' : v < 27.5 ? 'over' : 'obese'),
+    parse: (raw) => bmiFromAnswer(raw) ?? 21,
+    // Simulator stores a plain BMI number back; predictRisk's bmiFromAnswer() accepts that as a fallback.
+    toAnswer: (v) => v.toFixed(1),
   },
 ];
 
-const startValues = (answers: Answers) =>
-  Object.fromEntries(SLIDERS.map((s) => [s.key, s.fromAnswer[answers[s.key] ?? ''] ?? s.min])) as Record<string, number>;
+const startValues = (answers: Answers) => Object.fromEntries(SLIDERS.map((s) => [s.key, s.parse(answers[s.key])])) as Record<string, number>;
 
 export default function SimulatorScreen() {
   const c = useAppColors();

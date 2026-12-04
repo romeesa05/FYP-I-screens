@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { type ComponentRef, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Path } from 'react-native-svg';
 
 import { FlowHeader, cardShadow, useAppColors } from '@/components/pcos/AppParts';
 import Icon from '@/components/pcos/Icon';
-import { type Answers, STEPS, predictRisk, setLatestResult } from '@/data/assessment';
+import { type Answers, type NumberConfig, STEPS, predictRisk, setLatestResult } from '@/data/assessment';
 import { useAppTheme } from '@/theme/theme-context';
 import { Font } from '@/theme/tokens';
 
@@ -25,10 +25,21 @@ export default function AssessmentScreen() {
   const selected = answers[step.id];
   const isLast = index === total - 1;
 
+  const inRange = (n: number, cfg: NumberConfig) => Number.isFinite(n) && n >= cfg.min && n <= cfg.max;
+  const valid =
+    step.kind === 'number'
+      ? inRange(Number(selected), step.number!)
+      : step.kind === 'height_weight'
+        ? (() => {
+            const [h, w] = (selected ?? ',').split(',').map(Number);
+            return inRange(h, step.heightWeight!.height) && inRange(w, step.heightWeight!.weight);
+          })()
+        : !!selected;
+
   const back = () => (index > 0 ? setIndex(index - 1) : router.back());
 
   const next = () => {
-    if (!selected) return;
+    if (!valid) return;
     if (!isLast) {
       setIndex(index + 1);
       scroll.current?.scrollTo({ y: 0, animated: false });
@@ -62,33 +73,99 @@ export default function AssessmentScreen() {
         <Text style={[styles.intro, { color: c.text2 }]}>{step.intro}</Text>
 
         <Text style={[styles.question, { color: c.text }]}>{step.question}</Text>
-        <View style={styles.options} accessibilityRole="radiogroup">
-          {step.options.map((opt) => {
-            const on = selected === opt.id;
-            return (
+
+        {step.kind === 'number' && (
+          <View style={styles.numberFields}>
+            <View style={[styles.numberField, cardShadow(c), { backgroundColor: c.option, borderColor: c.optionBorder }]}>
+              <TextInput
+                value={selected ?? ''}
+                onChangeText={(t) => setAnswers((a) => ({ ...a, [step.id]: t.replace(/[^0-9.]/g, '') }))}
+                keyboardType="numeric"
+                placeholder={step.number!.placeholder}
+                placeholderTextColor={c.text2}
+                style={[styles.numberInput, { color: c.text }]}
+                accessibilityLabel={step.question}
+              />
+              <Text style={[styles.numberUnit, { color: c.text2 }]}>{step.number!.unit}</Text>
+            </View>
+            <Text style={[styles.numberHint, { color: c.text2 }]}>
+              Between {step.number!.min} and {step.number!.max} {step.number!.unit}.
+            </Text>
+            {step.number!.skip && (
               <Pressable
-                key={opt.id}
-                onPress={() => setAnswers((a) => ({ ...a, [step.id]: opt.id }))}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                style={[
-                  styles.option,
-                  cardShadow(c),
-                  on
-                    ? { backgroundColor: c.selected, borderColor: c.selectedBorder }
-                    : { backgroundColor: c.option, borderColor: c.optionBorder },
-                ]}>
-                <View style={[styles.radio, { borderColor: on ? c.radioOn : c.radio }]}>
-                  {on && <View style={[styles.radioDot, { backgroundColor: c.radioOn }]} />}
-                </View>
-                <View style={styles.optionText}>
-                  <Text style={[styles.optionLabel, { color: c.text }]}>{opt.label}</Text>
-                  {!!opt.detail && <Text style={[styles.optionDetail, { color: c.text2 }]}>{opt.detail}</Text>}
-                </View>
+                onPress={() => setAnswers((a) => ({ ...a, [step.id]: String(step.number!.skip!.value) }))}
+                accessibilityRole="button"
+                style={[styles.skipChip, { borderColor: c.optionBorder }]}>
+                <Text style={[styles.skipChipText, { color: c.text }]}>{step.number!.skip.label}</Text>
               </Pressable>
-            );
-          })}
-        </View>
+            )}
+          </View>
+        )}
+
+        {step.kind === 'height_weight' && (
+          <View style={styles.numberFields}>
+            {(['height', 'weight'] as const).map((part) => {
+              const cfg = step.heightWeight![part];
+              const [h, w] = (selected ?? ',').split(',');
+              const partValue = part === 'height' ? h : w;
+              return (
+                <View key={part} style={[styles.numberField, cardShadow(c), { backgroundColor: c.option, borderColor: c.optionBorder }]}>
+                  <Text style={[styles.numberFieldLabel, { color: c.text2 }]}>{part === 'height' ? 'Height' : 'Weight'}</Text>
+                  <TextInput
+                    value={partValue ?? ''}
+                    onChangeText={(t) => {
+                      const clean = t.replace(/[^0-9.]/g, '');
+                      setAnswers((a) => {
+                        const [curH, curW] = (a.bmi ?? ',').split(',');
+                        return { ...a, bmi: part === 'height' ? `${clean},${curW ?? ''}` : `${curH ?? ''},${clean}` };
+                      });
+                    }}
+                    keyboardType={cfg.decimal ? 'decimal-pad' : 'numeric'}
+                    placeholder={cfg.placeholder}
+                    placeholderTextColor={c.text2}
+                    style={[styles.numberInput, { color: c.text }]}
+                    accessibilityLabel={part === 'height' ? 'Height' : 'Weight'}
+                  />
+                  <Text style={[styles.numberUnit, { color: c.text2 }]}>{cfg.unit}</Text>
+                </View>
+              );
+            })}
+            <Text style={[styles.numberHint, { color: c.text2 }]}>
+              Height {step.heightWeight!.height.min}–{step.heightWeight!.height.max} cm, weight {step.heightWeight!.weight.min}–
+              {step.heightWeight!.weight.max} kg.
+            </Text>
+          </View>
+        )}
+
+        {!step.kind && (
+          <View style={styles.options} accessibilityRole="radiogroup">
+            {step.options!.map((opt) => {
+              const on = selected === opt.id;
+              return (
+                <Pressable
+                  key={opt.id}
+                  onPress={() => setAnswers((a) => ({ ...a, [step.id]: opt.id }))}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  style={[
+                    styles.option,
+                    cardShadow(c),
+                    on
+                      ? { backgroundColor: c.selected, borderColor: c.selectedBorder }
+                      : { backgroundColor: c.option, borderColor: c.optionBorder },
+                  ]}>
+                  <View style={[styles.radio, { borderColor: on ? c.radioOn : c.radio }]}>
+                    {on && <View style={[styles.radioDot, { backgroundColor: c.radioOn }]} />}
+                  </View>
+                  <View style={styles.optionText}>
+                    <Text style={[styles.optionLabel, { color: c.text }]}>{opt.label}</Text>
+                    {!!opt.detail && <Text style={[styles.optionDetail, { color: c.text2 }]}>{opt.detail}</Text>}
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
 
         <View style={styles.why}>
           <View style={[styles.whyIcon, { backgroundColor: c.whyIcon }]}>
@@ -104,15 +181,10 @@ export default function AssessmentScreen() {
 
         <Pressable
           onPress={next}
-          disabled={!selected}
+          disabled={!valid}
           accessibilityRole="button"
-          accessibilityState={{ disabled: !selected }}
-          style={({ pressed }) => [
-            styles.primary,
-            { backgroundColor: c.periwinkle },
-            !selected && styles.disabled,
-            pressed && styles.pressed,
-          ]}>
+          accessibilityState={{ disabled: !valid }}
+          style={({ pressed }) => [styles.primary, { backgroundColor: c.periwinkle }, !valid && styles.disabled, pressed && styles.pressed]}>
           <Text style={styles.primaryText}>{isLast ? 'See my results' : 'Continue'}</Text>
         </Pressable>
       </ScrollView>
@@ -134,6 +206,23 @@ const styles = StyleSheet.create({
   question: { marginTop: 22, marginBottom: 14, fontFamily: Font.semibold, fontSize: 16, lineHeight: 22 },
 
   options: { gap: 12 },
+  numberFields: { gap: 12 },
+  numberField: {
+    minHeight: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+    borderWidth: 1.5,
+  },
+  numberFieldLabel: { fontFamily: Font.medium, fontSize: 14, width: 64 },
+  numberInput: { flex: 1, fontFamily: Font.semibold, fontSize: 17, paddingVertical: 0 },
+  numberUnit: { fontFamily: Font.regular, fontSize: 14 },
+  numberHint: { fontFamily: Font.regular, fontSize: 12.5, paddingHorizontal: 4 },
+  skipChip: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5 },
+  skipChipText: { fontFamily: Font.medium, fontSize: 13.5 },
   option: {
     minHeight: 64,
     flexDirection: 'row',

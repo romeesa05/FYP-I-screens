@@ -39,6 +39,7 @@ export const FEATURES: Record<FeatureKey, { label: string; icon: FeatureIconName
 };
 
 export type Option = { id: string; label: string; detail?: string; weight: number; value: number | string };
+export type NumberConfig = { min: number; max: number; unit: string; placeholder: string; decimal?: boolean; skip?: { label: string; value: number } };
 export type Step = {
   id: FeatureKey;
   feature: FeatureKey;
@@ -46,7 +47,11 @@ export type Step = {
   intro: string;
   question: string;
   why: string;
-  options: Option[];
+  /** Default 'choice' (chip options). 'number'/'height_weight' collect a raw value instead — SRS Appendix B.1 (final). */
+  kind?: 'choice' | 'number' | 'height_weight';
+  options?: Option[];
+  number?: NumberConfig;
+  heightWeight?: { height: NumberConfig; weight: NumberConfig };
 };
 
 export const STEPS: Step[] = [
@@ -55,15 +60,13 @@ export const STEPS: Step[] = [
     feature: 'bmi',
     section: 'Body & Weight',
     intro: 'A quick check on your current body measurements.',
-    question: 'Which range does your BMI fall into?',
-    why: 'Weight can affect insulin and hormone levels, which are linked to PCOS.',
-    options: [
-      { id: 'under', label: 'Below 18.5', detail: 'Underweight', weight: 0.02, value: 17 },
-      { id: 'healthy', label: '18.5 – 22.9', detail: 'Healthy range', weight: -0.06, value: 21 },
-      { id: 'over', label: '23 – 27.4', detail: 'Overweight', weight: 0.1, value: 24 },
-      { id: 'obese', label: '27.5 or above', detail: 'Obese range', weight: 0.2, value: 30 },
-      { id: 'unsure', label: 'Not sure', weight: 0.03, value: 24 },
-    ],
+    question: 'What is your height and weight?',
+    why: 'Weight can affect insulin and hormone levels, which are linked to PCOS. Your BMI is calculated automatically from these.',
+    kind: 'height_weight',
+    heightWeight: {
+      height: { min: 120, max: 220, unit: 'cm', placeholder: 'e.g. 162' },
+      weight: { min: 30, max: 200, unit: 'kg', placeholder: 'e.g. 58', decimal: true },
+    },
   },
   {
     id: 'weight_gain',
@@ -145,12 +148,8 @@ export const STEPS: Step[] = [
     intro: 'How long your period usually lasts.',
     question: 'How many days does your period usually last?',
     why: 'Periods lasting longer than usual are worth a doctor’s check.',
-    options: [
-      { id: 'short', label: '2 – 4 days', weight: -0.02, value: 3 },
-      { id: 'typical', label: '5 – 7 days', weight: 0, value: 6 },
-      { id: 'long', label: '8 days or more', weight: 0.06, value: 9 },
-      { id: 'unsure', label: 'Not sure', weight: 0.01, value: 6 },
-    ],
+    kind: 'number',
+    number: { min: 0, max: 12, unit: 'days', placeholder: 'e.g. 6' },
   },
   {
     id: 'fast_food',
@@ -207,14 +206,10 @@ export const STEPS: Step[] = [
     feature: 'age_yrs',
     section: 'About You',
     intro: 'A couple of background details — used by the model, not by your lifestyle plan.',
-    question: 'Which age group are you in?',
+    question: 'What is your age?',
     why: 'Age is one of the model’s input features, used only for the risk estimate.',
-    options: [
-      { id: 'u20', label: 'Under 20', weight: 0.01, value: 18 },
-      { id: '20s', label: '20 – 29', weight: 0, value: 25 },
-      { id: '30s', label: '30 – 39', weight: 0.02, value: 35 },
-      { id: '40plus', label: '40 or above', weight: 0.03, value: 45 },
-    ],
+    kind: 'number',
+    number: { min: 18, max: 49, unit: 'years', placeholder: 'e.g. 27' },
   },
   {
     id: 'marriage_years',
@@ -222,14 +217,9 @@ export const STEPS: Step[] = [
     section: 'About You',
     intro: 'Optional — used by the model, not by your lifestyle plan.',
     question: 'How many years have you been married?',
-    why: 'This is one of the model’s input features. Skip it if it doesn’t apply to you.',
-    options: [
-      { id: 'none', label: 'Not married', weight: 0, value: 0 },
-      { id: 'under2', label: 'Under 2 years', weight: 0, value: 1 },
-      { id: '2to5', label: '2 – 5 years', weight: 0, value: 3 },
-      { id: 'over5', label: 'More than 5 years', weight: 0, value: 7 },
-      { id: 'skip', label: 'Prefer not to say', weight: 0, value: 0 },
-    ],
+    why: 'This is one of the model’s input features. Use 0 if it doesn’t apply to you.',
+    kind: 'number',
+    number: { min: 0, max: 30, unit: 'years', placeholder: 'e.g. 3', skip: { label: 'Not married', value: 0 } },
   },
 ];
 
@@ -256,11 +246,46 @@ export type RiskResult = {
 
 const BASE_RISK = 0.3;
 
+/** 'bmi' answers store "height,weight" (cm,kg); the simulator may instead store a plain BMI number. */
+export function bmiFromAnswer(raw: string | undefined): number | undefined {
+  if (!raw) return undefined;
+  if (raw.includes(',')) {
+    const [h, w] = raw.split(',').map(Number);
+    return h > 0 && w > 0 ? w / (h / 100) ** 2 : undefined;
+  }
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+/* Placeholder weight buckets for raw-number features, matching the old chip boundaries. */
+const WEIGHT_RULES: Partial<Record<FeatureKey, (v: number) => number>> = {
+  age_yrs: (v) => (v < 20 ? 0.01 : v < 30 ? 0 : v < 40 ? 0.02 : 0.03),
+  bmi: (v) => (v < 18.5 ? 0.02 : v < 23 ? -0.06 : v < 27.5 ? 0.1 : 0.2),
+  period_days: (v) => (v <= 4 ? -0.02 : v <= 7 ? 0 : 0.06),
+  marriage_years: () => 0,
+};
+
+function numericContribution(step: Step, raw: string | undefined): { value: number; answer: string } | null {
+  if (step.kind === 'height_weight') {
+    const bmi = bmiFromAnswer(raw);
+    return bmi === undefined ? null : { value: bmi, answer: `BMI ${bmi.toFixed(1)}` };
+  }
+  const n = Number(raw);
+  if (raw === undefined || raw === '' || !Number.isFinite(n)) return null;
+  if (step.id === 'marriage_years' && n === 0) return { value: 0, answer: 'Not married' };
+  return { value: n, answer: `${n} ${step.number?.unit ?? ''}`.trim() };
+}
+
 /** PLACEHOLDER MODEL — replace with the real prediction pipeline. */
 export function predictRisk(answers: Answers): RiskResult {
   const contributions = STEPS.map((step) => {
-    const opt = step.options.find((o) => o.id === answers[step.id]);
     const f = FEATURES[step.feature];
+    if (step.kind === 'number' || step.kind === 'height_weight') {
+      const parsed = numericContribution(step, answers[step.id]);
+      const weight = parsed ? (WEIGHT_RULES[step.feature]?.(parsed.value) ?? 0) : 0;
+      return { feature: step.feature, label: f.label, icon: f.icon, value: weight, answer: parsed?.answer ?? '—', modelValue: parsed?.value };
+    }
+    const opt = step.options?.find((o) => o.id === answers[step.id]);
     return {
       feature: step.feature,
       label: f.label,
