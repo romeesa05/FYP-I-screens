@@ -8,7 +8,7 @@ import { Circle, Path } from 'react-native-svg';
 
 import { FlowHeader, cardShadow, useAppColors } from '@/components/pcos/AppParts';
 import Icon from '@/components/pcos/Icon';
-import { type Answers, type FeatureKey, type RiskResult, bmiFromAnswer, loadLatestResult, predictRisk, readSavedResults } from '@/data/assessment';
+import { type Answers, type FeatureKey, type RiskResult, loadLatestResult, predictRisk, readSavedResults } from '@/data/assessment';
 import { useAppTheme } from '@/theme/theme-context';
 import { Font } from '@/theme/tokens';
 
@@ -23,46 +23,43 @@ type SliderDef = {
   min: number;
   max: number;
   step: number;
-  format: (v: number) => string;
-  parse: (raw: string | undefined) => number;
-  toAnswer: (v: number) => string;
+  format: (v: number, answers: Answers) => string;
+  parse: (answers: Answers) => number | undefined; // undefined = this result can't support the slider, so it is hidden
+  toAnswer: (v: number, answers: Answers) => string;
 };
 
+/* Height and weight from the questionnaire's "height,weight" answer. */
+const heightWeight = (answers: Answers) => {
+  const [h, w] = (answers.bmi ?? '').split(',').map(Number);
+  return h > 0 && w > 0 ? { h, w } : undefined;
+};
+
+// Only the fields the report marks as modifiable (Table 14): weight, which changes BMI, and fast-food intake.
 const SLIDERS: SliderDef[] = [
   {
-    key: 'regular_exercise',
-    label: 'Physical Activity',
-    min: 0,
-    max: 7,
-    step: 1,
-    format: (v) => `${v} day${v === 1 ? '' : 's'}/week`,
-    parse: (raw) => ({ low: 1, some: 3, high: 5 }[raw ?? ''] ?? 1),
-    toAnswer: (v) => (v <= 1 ? 'low' : v <= 3 ? 'some' : 'high'),
-  },
-  {
-    key: 'sleep_quality',
-    label: 'Sleep',
-    min: 4,
-    max: 10,
-    step: 0.5,
-    format: (v) => `${v} hrs/night`,
-    parse: (raw) => ({ poor: 5, fair: 6.5, good: 8 }[raw ?? ''] ?? 6.5),
-    toAnswer: (v) => (v < 6 ? 'poor' : v < 7 ? 'fair' : 'good'),
-  },
-  {
     key: 'bmi',
-    label: 'BMI',
-    min: 16,
-    max: 40,
+    label: 'Weight',
+    min: 30,
+    max: 200,
     step: 0.5,
-    format: (v) => v.toFixed(1),
-    parse: (raw) => bmiFromAnswer(raw) ?? 21,
-    // Simulator stores a plain BMI number back; predictRisk's bmiFromAnswer() accepts that as a fallback.
-    toAnswer: (v) => v.toFixed(1),
+    parse: (a) => heightWeight(a)?.w,
+    format: (v, a) => `${v} kg · BMI ${(v / (heightWeight(a)!.h / 100) ** 2).toFixed(1)}`,
+    toAnswer: (v, a) => `${heightWeight(a)!.h},${v}`,
+  },
+  {
+    key: 'fast_food',
+    label: 'Fried or fast food',
+    min: 0,
+    max: 1,
+    step: 1,
+    parse: (a) => (a.fast_food === 'often' ? 1 : a.fast_food === 'rarely' ? 0 : undefined),
+    format: (v) => (v ? 'A few times a week or more' : 'Rarely or never'),
+    toAnswer: (v) => (v ? 'often' : 'rarely'),
   },
 ];
 
-const startValues = (answers: Answers) => Object.fromEntries(SLIDERS.map((s) => [s.key, s.parse(answers[s.key])])) as Record<string, number>;
+const startValues = (answers: Answers) =>
+  Object.fromEntries(SLIDERS.flatMap((s) => (s.parse(answers) === undefined ? [] : [[s.key, s.parse(answers)!]]))) as Record<string, number>;
 
 export default function SimulatorScreen() {
   const c = useAppColors();
@@ -118,7 +115,7 @@ export default function SimulatorScreen() {
   const simulate = () => {
     const next: Answers = { ...answers };
     SLIDERS.forEach((s) => {
-      if (touched[s.key]) next[s.key] = s.toAnswer(values[s.key]);
+      if (touched[s.key]) next[s.key] = s.toAnswer(values[s.key], answers);
     });
     setSimulated(predictRisk(next).score);
   };
@@ -145,11 +142,11 @@ export default function SimulatorScreen() {
         </Text>
 
         <View style={styles.sliders}>
-          {SLIDERS.map((def) => (
+          {SLIDERS.filter((def) => values[def.key] !== undefined).map((def) => (
             <View key={def.key}>
               <View style={styles.sliderTop}>
                 <Text style={[styles.sliderLabel, { color: c.text }]}>{def.label}</Text>
-                <Text style={[styles.sliderValue, { color: c.text2 }]}>{def.format(values[def.key])}</Text>
+                <Text style={[styles.sliderValue, { color: c.text2 }]}>{def.format(values[def.key], answers)}</Text>
               </View>
               <Slider
                 value={values[def.key]}
@@ -157,7 +154,7 @@ export default function SimulatorScreen() {
                 maximumValue={def.max}
                 step={def.step}
                 onValueChange={(v) => change(def.key, v)}
-                minimumTrackTintColor={def.key === 'regular_exercise' ? c.flMaroon : c.tlPlum}
+                minimumTrackTintColor={def.key === 'bmi' ? c.flMaroon : c.tlPlum}
                 maximumTrackTintColor={c.track}
                 thumbTintColor={c.periwinkle}
                 accessibilityLabel={def.label}

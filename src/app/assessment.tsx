@@ -19,6 +19,9 @@ export default function AssessmentScreen() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
+  const [heightUnit, setHeightUnit] = useState<'cm' | 'ft'>('cm');
+  const [feet, setFeet] = useState('');
+  const [inches, setInches] = useState('');
 
   const step = STEPS[index];
   const total = STEPS.length;
@@ -104,32 +107,99 @@ export default function AssessmentScreen() {
 
         {step.kind === 'height_weight' && (
           <View style={styles.numberFields}>
-            {(['height', 'weight'] as const).map((part) => {
-              const cfg = step.heightWeight![part];
-              const [h, w] = (selected ?? ',').split(',');
-              const partValue = part === 'height' ? h : w;
-              return (
-                <View key={part} style={[styles.numberField, cardShadow(c), { backgroundColor: c.option, borderColor: c.optionBorder }]}>
-                  <Text style={[styles.numberFieldLabel, { color: c.text2 }]}>{part === 'height' ? 'Height' : 'Weight'}</Text>
-                  <TextInput
-                    value={partValue ?? ''}
-                    onChangeText={(t) => {
-                      const clean = t.replace(/[^0-9.]/g, '');
-                      setAnswers((a) => {
-                        const [curH, curW] = (a.bmi ?? ',').split(',');
-                        return { ...a, bmi: part === 'height' ? `${clean},${curW ?? ''}` : `${curH ?? ''},${clean}` };
-                      });
-                    }}
-                    keyboardType={cfg.decimal ? 'decimal-pad' : 'numeric'}
-                    placeholder={cfg.placeholder}
-                    placeholderTextColor={c.text2}
-                    style={[styles.numberInput, { color: c.text }]}
-                    accessibilityLabel={part === 'height' ? 'Height' : 'Weight'}
-                  />
-                  <Text style={[styles.numberUnit, { color: c.text2 }]}>{cfg.unit}</Text>
-                </View>
-              );
-            })}
+            <View style={styles.unitToggle}>
+              {(['cm', 'ft'] as const).map((u) => (
+                <Pressable
+                  key={u}
+                  onPress={() => setHeightUnit(u)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: heightUnit === u }}
+                  style={[
+                    styles.unitPill,
+                    { borderColor: c.optionBorder },
+                    heightUnit === u && { backgroundColor: c.selected, borderColor: c.selectedBorder },
+                  ]}>
+                  <Text style={[styles.unitPillText, { color: c.text }]}>{u === 'cm' ? 'cm' : 'ft / in'}</Text>
+                </Pressable>
+              ))}
+            </View>
+
+            {heightUnit === 'cm' ? (
+              <View style={[styles.numberField, cardShadow(c), { backgroundColor: c.option, borderColor: c.optionBorder }]}>
+                <Text style={[styles.numberFieldLabel, { color: c.text2 }]}>Height</Text>
+                <TextInput
+                  value={(selected ?? ',').split(',')[0] ?? ''}
+                  onChangeText={(t) => {
+                    const clean = t.replace(/[^0-9.]/g, '');
+                    setAnswers((a) => {
+                      const [, curW] = (a.bmi ?? ',').split(',');
+                      return { ...a, bmi: `${clean},${curW ?? ''}` };
+                    });
+                  }}
+                  keyboardType="numeric"
+                  placeholder={step.heightWeight!.height.placeholder}
+                  placeholderTextColor={c.text2}
+                  style={[styles.numberInput, { color: c.text }]}
+                  accessibilityLabel="Height"
+                />
+                <Text style={[styles.numberUnit, { color: c.text2 }]}>cm</Text>
+              </View>
+            ) : (
+              <View style={styles.ftRow}>
+                {([
+                  ['ft', feet, setFeet, 'e.g. 5'],
+                  ['in', inches, setInches, 'e.g. 5'],
+                ] as const).map(([unit, val, setVal, placeholder]) => (
+                  <View key={unit} style={[styles.numberField, styles.ftField, cardShadow(c), { backgroundColor: c.option, borderColor: c.optionBorder }]}>
+                    <TextInput
+                      value={val}
+                      onChangeText={(t) => {
+                        const clean = t.replace(/[^0-9.]/g, '');
+                        if (unit === 'ft') setFeet(clean);
+                        else setInches(clean);
+                        const ft = Number(unit === 'ft' ? clean : feet) || 0;
+                        const inc = Number(unit === 'in' ? clean : inches) || 0;
+                        const cm = (ft === 0 && inc === 0 && clean === '') ? '' : (ft * 12 + inc) * 2.54;
+                        setAnswers((a) => {
+                          const [, curW] = (a.bmi ?? ',').split(',');
+                          return { ...a, bmi: `${cm === '' ? '' : cm.toFixed(1)},${curW ?? ''}` };
+                        });
+                      }}
+                      keyboardType="numeric"
+                      placeholder={placeholder}
+                      placeholderTextColor={c.text2}
+                      style={[styles.numberInput, { color: c.text }]}
+                      accessibilityLabel={unit === 'ft' ? 'Height, feet' : 'Height, inches'}
+                    />
+                    <Text style={[styles.numberUnit, { color: c.text2 }]}>{unit}</Text>
+                  </View>
+                ))}
+                {!!(selected ?? ',').split(',')[0] && (
+                  <Text style={[styles.numberHint, { color: c.text2 }]}>≈ {Number((selected ?? ',').split(',')[0]).toFixed(0)} cm</Text>
+                )}
+              </View>
+            )}
+
+            <View style={[styles.numberField, cardShadow(c), { backgroundColor: c.option, borderColor: c.optionBorder }]}>
+              <Text style={[styles.numberFieldLabel, { color: c.text2 }]}>Weight</Text>
+              <TextInput
+                value={(selected ?? ',').split(',')[1] ?? ''}
+                onChangeText={(t) => {
+                  const clean = t.replace(/[^0-9.]/g, '');
+                  setAnswers((a) => {
+                    const [curH] = (a.bmi ?? ',').split(',');
+                    return { ...a, bmi: `${curH ?? ''},${clean}` };
+                  });
+                }}
+                keyboardType="decimal-pad"
+                placeholder={step.heightWeight!.weight.placeholder}
+                placeholderTextColor={c.text2}
+                style={[styles.numberInput, { color: c.text }]}
+                accessibilityLabel="Weight"
+              />
+              <Text style={[styles.numberUnit, { color: c.text2 }]}>kg</Text>
+            </View>
+
             <Text style={[styles.numberHint, { color: c.text2 }]}>
               Height {step.heightWeight!.height.min}–{step.heightWeight!.height.max} cm, weight {step.heightWeight!.weight.min}–
               {step.heightWeight!.weight.max} kg.
@@ -218,6 +288,11 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   numberFieldLabel: { fontFamily: Font.medium, fontSize: 14, width: 64 },
+  unitToggle: { flexDirection: 'row', gap: 8 },
+  unitPill: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1.5 },
+  unitPillText: { fontFamily: Font.medium, fontSize: 13 },
+  ftRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' },
+  ftField: { flex: 1 },
   numberInput: { flex: 1, fontFamily: Font.semibold, fontSize: 17, paddingVertical: 0 },
   numberUnit: { fontFamily: Font.regular, fontSize: 14 },
   numberHint: { fontFamily: Font.regular, fontSize: 12.5, paddingHorizontal: 4 },

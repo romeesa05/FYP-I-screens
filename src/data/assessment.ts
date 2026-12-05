@@ -278,7 +278,7 @@ function numericContribution(step: Step, raw: string | undefined): { value: numb
 
 /** PLACEHOLDER MODEL — replace with the real prediction pipeline. */
 export function predictRisk(answers: Answers): RiskResult {
-  const contributions = STEPS.map((step) => {
+  const allContributions = STEPS.map((step) => {
     const f = FEATURES[step.feature];
     if (step.kind === 'number' || step.kind === 'height_weight') {
       const parsed = numericContribution(step, answers[step.id]);
@@ -294,19 +294,23 @@ export function predictRisk(answers: Answers): RiskResult {
       answer: opt?.label ?? '—',
       modelValue: opt?.value,
     };
-  }).sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+  });
+
+  // Score, Key Insights and the SHAP screen only ever reflect the 11 model features (not regular_exercise,
+  // sleep_quality or pregnant — those are app-only questions, excluded from the model's feature set).
+  const contributions = allContributions
+    .filter((c) => MODEL_FEATURES.includes(c.feature))
+    .sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
 
   const raw = BASE_RISK + contributions.reduce((sum, c) => sum + c.value, 0);
   const score = Math.round(Math.min(0.97, Math.max(0.03, raw)) * 100);
   const band = score >= 60 ? 'Higher risk' : score >= 30 ? 'Moderate risk' : 'Lower risk'; // SRS BR-02 (final, Dec 2026)
 
   const input: ModelInput = {};
-  contributions.forEach((c) => {
+  allContributions.forEach((c) => {
     if (c.modelValue !== undefined) input[c.feature] = c.modelValue;
   });
-  const shap: Shap = contributions
-    .filter((c) => MODEL_FEATURES.includes(c.feature))
-    .map((c) => ({ feature: c.feature, value: c.value }));
+  const shap: Shap = contributions.map((c) => ({ feature: c.feature, value: c.value }));
 
   return { score, band, contributions, input, shap, answers: { ...answers }, date: new Date().toISOString() };
 }

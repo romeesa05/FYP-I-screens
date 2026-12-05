@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -7,7 +8,6 @@ import { Path } from 'react-native-svg';
 import { FlowHeader, cardShadow, useAppColors } from '@/components/pcos/AppParts';
 import Icon from '@/components/pcos/Icon';
 import { getViewingResult } from '@/data/assessment';
-import { SAMPLE_USERS } from '@/data/planMock';
 import { getRecommendations } from '@/data/recommendations';
 import { useAppTheme } from '@/theme/theme-context';
 import { Font } from '@/theme/tokens';
@@ -34,9 +34,14 @@ type Rec = ReturnType<typeof getRecommendations>['nutrition'][number];
 function PlanItem({ rec, first }: { rec: Rec; first: boolean }) {
   const c = useAppColors();
   const [open, setOpen] = useState(false);
+  const expandable = !!(rec.how || rec.caution || rec.learn);
   return (
     <View style={!first && { borderTopWidth: 1, borderTopColor: c.optionBorder }}>
-      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.item}>
+      <Pressable
+        onPress={expandable ? () => setOpen(!open) : undefined}
+        accessibilityRole={expandable ? 'button' : undefined}
+        accessibilityState={expandable ? { expanded: open } : undefined}
+        style={styles.item}>
         <View style={[styles.itemIcon, { backgroundColor: c.track }]}>
           <Icon size={18} color={c.flMaroon} strokeWidth={1.8}>
             <Path d={ICONS[rec.category as keyof typeof ICONS]} />
@@ -47,11 +52,13 @@ function PlanItem({ rec, first }: { rec: Rec; first: boolean }) {
           <Text style={[styles.itemText, { color: c.text }]}>{rec.text}</Text>
           <Text style={[styles.why, { color: c.flMaroon }]}>Why: {rec.reason}</Text>
         </View>
-        <Icon size={18} color={c.text2} strokeWidth={2}>
-          <Path d={open ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} />
-        </Icon>
+        {expandable && (
+          <Icon size={18} color={c.text2} strokeWidth={2}>
+            <Path d={open ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} />
+          </Icon>
+        )}
       </Pressable>
-      {open && (
+      {expandable && open && (
         <View style={styles.more}>
           {!!rec.how && (
             <Text style={[styles.moreText, { color: c.text2 }]}>
@@ -89,18 +96,12 @@ export default function PlanScreen() {
   const { scheme } = useAppTheme();
   const insets = useSafeAreaInsets();
   const [quiz] = useState(getViewingResult);
-
-  // Until the model is connected: the user's quiz result (if any) plus demo users
-  const options = useMemo(
-    () => [...(quiz ? [{ id: 'mine', label: 'Your result', note: 'From your assessment', data: quiz }] : []), ...SAMPLE_USERS],
-    [quiz],
-  );
-  const [selected, setSelected] = useState(options[0].id);
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('nutrition');
   const [showAll, setShowAll] = useState(false);
 
-  const current = options.find((o) => o.id === selected) ?? options[0];
-  const plan = useMemo(() => getRecommendations(current.data), [current]);
+  const plan = useMemo(() => (quiz ? getRecommendations(quiz) : null), [quiz]);
+
+  if (!quiz || !plan) return <Redirect href="/assessment" />;
 
   const items = plan[tab]; // already ordered by importance
   const visible = showAll ? items : items.slice(0, SHOW_FIRST);
@@ -113,22 +114,8 @@ export default function PlanScreen() {
       <FlowHeader title="Your Personal Plan" />
 
       <ScrollView contentContainerStyle={[styles.main, { paddingBottom: insets.bottom + 32 }]}>
-        <Text style={[styles.small, { color: c.text2 }]}>Demo data until the prediction model is connected</Text>
-        <View style={styles.chips}>
-          {options.map((o) => (
-            <Chip
-              key={o.id}
-              label={o.label}
-              on={o.id === current.id}
-              onPress={() => {
-                setSelected(o.id);
-                setShowAll(false);
-              }}
-            />
-          ))}
-        </View>
         <Text style={[styles.summary, { color: c.text2 }]}>
-          {current.note} · Risk score {current.data.score}% ({plan.band})
+          From your assessment · Risk score {quiz.score}% ({plan.band})
         </Text>
 
         {plan.safety.length > 0 && (
@@ -185,7 +172,6 @@ export default function PlanScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   main: { paddingHorizontal: 24, paddingTop: 8 },
-  small: { fontFamily: Font.regular, fontSize: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   tabs: { marginTop: 20 },
   chip: { height: 38, paddingHorizontal: 16, borderRadius: 19, justifyContent: 'center' },

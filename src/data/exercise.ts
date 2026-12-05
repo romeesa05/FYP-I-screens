@@ -5,11 +5,10 @@
  *
  * Weekly goal follows the 2023 International Evidence-based Guideline for PCOS (adults): at least
  * 150 min of moderate activity a week, plus muscle-strengthening on 2 non-consecutive days.
- * EDIT THE PLANS HERE — when the recommendation knowledge base is ready, replace recommendExercise().
+ * Which plans are suggested, and in what order, follows the same knowledge base and ranking as the
+ * "Your Personal Plan" screen (src/data/recommendations.js) — see recommendExercise() below.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import type { Answers } from './assessment';
 
 export const WEEKLY_MINUTES_GOAL = 150;
 export const WEEKLY_STRENGTH_GOAL = 2;
@@ -92,24 +91,39 @@ const PLANS: Record<string, Plan> = {
   },
 };
 
-/** Picks and orders plans from the latest assessment answers (no answers = general starter plan). */
-export function recommendExercise(answers?: Answers): Plan[] {
-  if (!answers) return [PLANS.walk, PLANS.strength, PLANS.yoga];
-  const out: Plan[] = [];
-  const add = (p: Plan, reason?: string) => out.push({ ...p, reason });
+/* Maps a knowledge-base exercise recommendation id to one of the structured plan templates above. */
+const PLAN_FOR_ID: Partial<Record<string, keyof typeof PLANS>> = {
+  'E-01': 'mealWalk',
+  'E-02': 'walk',
+  'E-03': 'lowImpact',
+  'E-04': 'strength',
+  'E-05': 'intervals',
+  'E-09': 'yoga',
+};
 
-  const heavier = answers.bmi === 'over' || answers.bmi === 'obese';
-  if (answers.regular_exercise === 'low') {
-    add(PLANS.mealWalk, 'You’re active 0–1 days a week, so start small and build the habit.');
-    add(PLANS.walk, 'Build up to this once short walks feel easy.');
-  } else {
-    add(PLANS.walk);
-  }
-  add(PLANS.strength, heavier ? 'Strength work supports healthy weight management.' : undefined);
-  if (answers.sleep_quality === 'poor' || answers.sleep_quality === 'fair') add(PLANS.yoga, 'Your sleep answer suggests rest could improve.');
-  if (heavier) add(PLANS.lowImpact, 'Easier on the joints while you build fitness.');
-  else if (answers.regular_exercise !== 'low') add(PLANS.intervals, 'You’re already active, so you can add some harder sessions.');
-  if (!out.some((p) => p.id === 'yoga')) add(PLANS.yoga);
+type ExerciseRec = { id: string; reason?: string };
+
+/**
+ * Picks and orders plans from the knowledge base's ranked exercise recommendations (getRecommendations(result).exercise),
+ * so this screen agrees with "Your Personal Plan" instead of using its own separate rules. No recs = general starter plan.
+ */
+export function recommendExercise(exerciseRecs?: ExerciseRec[]): Plan[] {
+  if (!exerciseRecs?.length) return [PLANS.walk, PLANS.strength, PLANS.yoga];
+
+  const out: Plan[] = [];
+  const seen = new Set<string>();
+  const add = (id: keyof typeof PLANS, reason?: string) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    out.push({ ...PLANS[id], reason });
+  };
+
+  exerciseRecs.forEach((r) => {
+    const planId = PLAN_FOR_ID[r.id];
+    if (planId) add(planId, r.reason);
+  });
+  // Always offer this core trio, even if the knowledge base didn't rank one of them highly.
+  (['walk', 'strength', 'yoga'] as const).forEach((id) => add(id));
   return out;
 }
 

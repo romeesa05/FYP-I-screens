@@ -21,6 +21,7 @@ import {
   recommendExercise,
   weekSummary,
 } from '@/data/exercise';
+import { getRecommendations } from '@/data/recommendations';
 import { useAppTheme } from '@/theme/theme-context';
 import { Font } from '@/theme/tokens';
 
@@ -76,7 +77,7 @@ export default function ExerciseScreen() {
   );
 
   const week = weekSummary(log);
-  const plans = recommendExercise(latest?.answers);
+  const plans = recommendExercise(latest ? getRecommendations(latest).exercise : undefined);
   const pct = Math.min(1, week.total / WEEKLY_MINUTES_GOAL);
   const maxDay = Math.max(30, ...week.perDay);
 
