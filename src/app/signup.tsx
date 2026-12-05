@@ -9,7 +9,6 @@ import {
   CheckRow,
   Field,
   PrimaryButton,
-  SocialButtons,
   useAuthText,
 } from '@/components/pcos/auth/AuthParts';
 
@@ -89,7 +88,6 @@ export default function SignUpScreen() {
         </View>
       </View>
 
-      <SocialButtons />
     </AuthLayout>
   );
 }

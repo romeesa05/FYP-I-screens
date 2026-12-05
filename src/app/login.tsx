@@ -9,7 +9,6 @@ import {
   CheckRow,
   Field,
   PrimaryButton,
-  SocialButtons,
   useAuthText,
 } from '@/components/pcos/auth/AuthParts';
 
@@ -58,7 +57,7 @@ export default function LoginScreen() {
           <CheckRow checked={remember} onChange={setRemember}>
             <Text style={t.small}>Remember me</Text>
           </CheckRow>
-          <Pressable accessibilityRole="button" hitSlop={8}>
+          <Pressable onPress={() => router.push('/forgot-password')} accessibilityRole="button" hitSlop={8}>
             <Text style={t.link}>Forgot password?</Text>
           </Pressable>
         </View>
@@ -68,7 +67,6 @@ export default function LoginScreen() {
         </View>
       </View>
 
-      <SocialButtons />
     </AuthLayout>
   );
 }

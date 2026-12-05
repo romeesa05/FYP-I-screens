@@ -47,12 +47,6 @@ const ICONS: Record<string, ReactNode> = {
       <Path d="M12 4a8 8 0 0 1 0 16Z" />
     </>
   ),
-  help: (
-    <>
-      <Circle cx={12} cy={12} r={8.5} />
-      <Path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.6M12 17h.01" />
-    </>
-  ),
   about: (
     <>
       <Circle cx={12} cy={12} r={8.5} />
@@ -168,7 +162,6 @@ export default function ProfileScreen() {
             </View>
           </View>
 
-          {row('help', 'Help & Support', '/assistant', 'Ask Cora, the app assistant')}
           {row('about', 'About', '/about')}
         </View>
 

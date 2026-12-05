@@ -1,5 +1,6 @@
+import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Circle, Path } from 'react-native-svg';
 
@@ -147,9 +148,19 @@ function AlternativeCard({ food }: { food: Food }) {
 export default function NutritionScreen() {
   const c = useAppColors();
   const { scheme } = useAppTheme();
-  const [query, setQuery] = useState('');
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const [query, setQuery] = useState(q ?? '');
   const [category, setCategory] = useState('All');
   const [goodOnly, setGoodOnly] = useState(false);
+
+  // Opened from label scanning with a name to search for.
+  useEffect(() => {
+    if (typeof q === 'string') {
+      setQuery(q);
+      setCategory('All');
+      setGoodOnly(false);
+    }
+  }, [q]);
 
   const foods = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -184,7 +195,10 @@ export default function NutritionScreen() {
               style={styles.searchInput}
             />
           </View>
-          <Pressable accessibilityRole="button" style={[styles.scan, { backgroundColor: c.chip }]}>
+          <Pressable
+            onPress={() => router.push('/scan-label')}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.scan, { backgroundColor: c.chip }, pressed && { opacity: 0.85 }]}>
             <Icon size={17} color={c.text2} strokeWidth={1.8}>
               <Path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 12h8" />
             </Icon>
